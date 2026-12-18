@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.db
+*.sqlite3
+.env*
+tests
+docs
+infra/compose*.yml
+infra/Caddyfile
+scripts

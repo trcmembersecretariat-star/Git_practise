@@ -1,0 +1,52 @@
+services:
+  api:
+    image: ghcr.io/trcmembersecretariat-star/git_practise@sha256:195ea1470cde5973d00e7b45a680ca7e5d00550aa69f317a469167c2a5566eda
+    container_name: logistics-api
+    restart: unless-stopped
+    env_file:
+      - ./.env.prod
+    volumes:
+      - logistics_data:/app/data
+    expose:
+      - "8000"
+    mem_limit: 512m
+    cpus: "1.0"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: logistics-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  logistics_data:
+  caddy_data:
+  caddy_config:
