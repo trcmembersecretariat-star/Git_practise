@@ -4,12 +4,20 @@ from backend.main import app
 
 client = TestClient(app)
 
+
 def test_health():
     res = client.get("/health")
     assert res.status_code == 200
     assert res.json()["status"] == "ok"
 
+
 def test_list_shipments():
     res = client.get("/api/shipments")
+    assert res.status_code == 200
+    assert len(res.json()["items"]) >= 1
+
+
+def test_list_fleet():
+    res = client.get("/api/fleet")
     assert res.status_code == 200
     assert len(res.json()["items"]) >= 1
