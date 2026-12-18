@@ -1,0 +1,49 @@
+name: Deploy Logistics API
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Immutable sha256 digest to deploy (e.g. sha256:...)"
+        required: true
+        default: "sha256:195ea1470cde5973d00e7b45a680ca7e5d00550aa69f317a469167c2a5566eda"
+      base_url:
+        description: "Public HTTPS URL for post-deploy smoke check"
+        required: true
+        default: "https://logistics.example.org"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd /opt/logistics
+            IMAGE_REF="ghcr.io/trcmembersecretariat-star/git_practise@${{ inputs.image_digest }}"
+            PREV_IMAGE=$(grep -E '^\s*image:' infra/compose.prod.yml | head -n1 | awk '{print $2}' || true)
+
+            cp infra/compose.prod.yml infra/compose.prod.yml.bak
+            sed -i "s|ghcr.io/trcmembersecretariat-star/git_practise@sha256:[a-f0-9]*|${IMAGE_REF}|g" infra/compose.prod.yml
+
+            echo "${{ secrets.GHCR_READ_TOKEN }}" | docker login ghcr.io -u trcmembersecretariat-star --password-stdin
+            docker compose -f infra/compose.prod.yml pull api caddy
+            docker compose -f infra/compose.prod.yml up -d --wait
+
+            if ! bash scripts/smoke_deploy.sh "${{ inputs.base_url }}" "ok"; then
+              echo "Smoke check failed; rolling back..."
+              if [ -n "${PREV_IMAGE}" ]; then
+                mv infra/compose.prod.yml.bak infra/compose.prod.yml
+                docker compose -f infra/compose.prod.yml up -d --wait
+              fi
+              exit 1
+            fi
+            rm -f infra/compose.prod.yml.bak
