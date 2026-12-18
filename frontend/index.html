@@ -1,0 +1,32 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Logistics Platform</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: #1e293b; border-radius: 8px; padding: 1rem; }
+    pre { white-space: pre-wrap; font-size: 0.85rem; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <h1>Logistics Operations Console</h1>
+  <div class="grid">
+    <section class="card"><h2>Shipments</h2><pre id="shipments">Loading...</pre></section>
+    <section class="card"><h2>Fleet</h2><pre id="fleet">Loading...</pre></section>
+    <section class="card"><h2>Dispatch</h2><pre id="dispatch">Loading...</pre></section>
+  </div>
+  <script>
+    async function loadPanel(url, id) {
+      const res = await fetch(url);
+      const data = await res.json();
+      document.getElementById(id).textContent = JSON.stringify(data.items, null, 2);
+    }
+    loadPanel('/api/shipments', 'shipments');
+    loadPanel('/api/fleet', 'fleet');
+    loadPanel('/api/dispatch', 'dispatch');
+  </script>
+</body>
+</html>

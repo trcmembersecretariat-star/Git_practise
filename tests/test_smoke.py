@@ -11,6 +11,12 @@ def test_health():
     assert res.json()["status"] == "ok"
 
 
+def test_dashboard_serves_html():
+    res = client.get("/")
+    assert res.status_code == 200
+    assert "Logistics Operations Console" in res.text
+
+
 def test_list_shipments():
     res = client.get("/api/shipments")
     assert res.status_code == 200
