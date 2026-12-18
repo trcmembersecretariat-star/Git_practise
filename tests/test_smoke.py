@@ -21,3 +21,9 @@ def test_list_fleet():
     res = client.get("/api/fleet")
     assert res.status_code == 200
     assert len(res.json()["items"]) >= 1
+
+
+def test_list_dispatch():
+    res = client.get("/api/dispatch")
+    assert res.status_code == 200
+    assert len(res.json()["items"]) >= 1

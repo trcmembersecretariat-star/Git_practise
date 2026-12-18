@@ -1,5 +1,6 @@
 ﻿from fastapi import FastAPI
 
+from backend.dispatch.router import router as dispatch_router
 from backend.fleet.router import router as fleet_router
 from backend.shipments.router import router as shipments_router
 
@@ -13,3 +14,4 @@ def health():
 
 app.include_router(shipments_router)
 app.include_router(fleet_router)
+app.include_router(dispatch_router)
